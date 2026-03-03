@@ -34,34 +34,45 @@ class RegionController extends Controller
 
     // Send amount to a site
     public function envoyerMontant(Request $request)
-    {
-        $request->validate([
-            'site_id' => 'required|integer',
-            'type_ressource' => 'required|in:eau,electricite',
-            'mois' => 'required|string',
-            'montant' => 'required|numeric|min:1'
-        ]);
+{
+    $request->validate([
+        'site_id' => 'required|integer',
+        'type_ressource' => 'required|in:eau,electricite',
+        'mois' => 'required|string',
+        'montant' => 'required|numeric|min:1'
+    ]);
 
-        $envoi = Envoi::create([
-            'sender_role' => 'region',
-            'sender_id' => $request->user()->id,
-            'receiver_role' => 'site',
-            'receiver_id' => $request->site_id,
-            'type_ressource' => $request->type_ressource,
-            'mois' => $request->mois,
-            'montant' => $request->montant
-        ]);
+    $envoi = \App\Models\Envoi::create([
+        'sender_role' => 'region',
+        'sender_id' => $request->user()->id,
+        'receiver_role' => 'site',
+        'receiver_id' => $request->site_id,
+        'type_ressource' => $request->type_ressource,
+        'mois' => $request->mois,
+        'montant' => $request->montant
+    ]);
 
-        // Update caisse
-        $caisse = Caisse::firstOrCreate(
-            ['site_id' => $request->site_id],
-            ['solde' => 0]
-        );
-        $caisse->increment('solde', $request->montant);
+    try {
+        $caisse = \App\Models\Caisse::where('site_id', $request->site_id)
+            ->where('type_ressource', $request->type_ressource)
+            ->first();
 
-        return response()->json($envoi, 201);
+        if (!$caisse) {
+            $caisse = new \App\Models\Caisse();
+            $caisse->site_id = $request->site_id;
+            $caisse->type_ressource = $request->type_ressource;
+            $caisse->solde = 0;
+            $caisse->save();
+        }
+
+        $caisse->solde += $request->montant;
+        $caisse->save();
+    } catch (\Exception $e) {
+        return response()->json(['message' => $e->getMessage()], 500);
     }
 
+    return response()->json($envoi, 201);
+}
     // Get soumissions from sites in this region
     public function soumissions(Request $request)
     {

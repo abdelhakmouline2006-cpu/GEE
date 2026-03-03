@@ -6,6 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Caisse extends Model
 {
-    protected $fillable = ['site_id', 'solde'];
     public $timestamps = false;
+    protected $fillable = ['site_id', 'type_ressource', 'solde'];
 }

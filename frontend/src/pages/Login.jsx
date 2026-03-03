@@ -19,7 +19,7 @@ export default function Login() {
             if (user.role === 'admin') navigate('/admin');
             else if (user.role === 'region') navigate('/region');
             else if (user.role === 'site') navigate('/site');
-        } catch (err) {
+        } catch {
             setError('Email ou mot de passe incorrect');
         } finally {
             setLoading(false);
@@ -28,66 +28,83 @@ export default function Login() {
 
     return (
         <div style={styles.page}>
-            <div style={styles.left}>
-                <div style={styles.leftContent}>
-                    <div style={styles.brand}>GEE</div>
-                    <h1 style={styles.tagline}>Gestion de l'Eau<br />& Électricité</h1>
-                    <p style={styles.description}>
-                        Plateforme centralisée de gestion et de suivi des ressources hydrauliques et énergétiques.
-                    </p>
-                    <div style={styles.features}>
-                        <div style={styles.feature}>
-                            <div style={styles.featureDot} />
-                            <span>Suivi en temps réel</span>
+            {/* Animated background */}
+            <div style={styles.bg}>
+                <div style={styles.blob1} />
+                <div style={styles.blob2} />
+                <div style={styles.blob3} />
+            </div>
+
+            <div style={styles.card}>
+                {/* Left panel */}
+                <div style={styles.leftPanel}>
+                    <div style={styles.leftContent}>
+                        <div style={styles.logoMark}>
+                            <div style={styles.logoInner}>G</div>
                         </div>
-                        <div style={styles.feature}>
-                            <div style={styles.featureDot} />
-                            <span>Gestion multi-niveaux</span>
-                        </div>
-                        <div style={styles.feature}>
-                            <div style={styles.featureDot} />
-                            <span>Validation des soumissions</span>
+                        <h1 style={styles.appName}>GEE</h1>
+                        <p style={styles.appFull}>Gestion Eau & Électricité</p>
+                        <div style={styles.divider} />
+                        <div style={styles.stats}>
+                            <div style={styles.stat}>
+                                <div style={styles.statNum}>3</div>
+                                <div style={styles.statDesc}>Niveaux de gestion</div>
+                            </div>
+                            <div style={styles.statSep} />
+                            <div style={styles.stat}>
+                                <div style={styles.statNum}>2</div>
+                                <div style={styles.statDesc}>Types de ressources</div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div style={styles.right}>
-                <div style={styles.formBox}>
-                    <div style={styles.formHeader}>
+                {/* Right panel */}
+                <div style={styles.rightPanel}>
+                    <div style={styles.formWrap}>
                         <h2 style={styles.formTitle}>Connexion</h2>
-                        <p style={styles.formSubtitle}>Accédez à votre espace de gestion</p>
+                        <p style={styles.formSub}>Accédez à votre espace de gestion</p>
+
+                        {error && (
+                            <div style={styles.errorBox}>
+                                <span style={styles.errorDot} />
+                                {error}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleSubmit} style={styles.form}>
+                            <div style={styles.field}>
+                                <label style={styles.label}>Adresse email</label>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={e => setEmail(e.target.value)}
+                                    style={styles.input}
+                                    placeholder="exemple@domaine.com"
+                                    required
+                                />
+                            </div>
+                            <div style={styles.field}>
+                                <label style={styles.label}>Mot de passe</label>
+                                <input
+                                    type="password"
+                                    value={password}
+                                    onChange={e => setPassword(e.target.value)}
+                                    style={styles.input}
+                                    placeholder="••••••••"
+                                    required
+                                />
+                            </div>
+                            <button type="submit" style={styles.btn} disabled={loading}>
+                                <span>{loading ? 'Connexion...' : 'Se connecter'}</span>
+                                {!loading && <span style={styles.btnArrow}>→</span>}
+                            </button>
+                        </form>
+
+                        <div style={styles.footer}>
+                            Plateforme de gestion des ressources hydrauliques et énergétiques
+                        </div>
                     </div>
-
-                    {error && <div style={styles.error}>{error}</div>}
-
-                    <form onSubmit={handleSubmit} style={styles.form}>
-                        <div style={styles.field}>
-                            <label style={styles.label}>Adresse email</label>
-                            <input
-                                type="email"
-                                value={email}
-                                onChange={e => setEmail(e.target.value)}
-                                style={styles.input}
-                                placeholder="exemple@domaine.com"
-                                required
-                            />
-                        </div>
-                        <div style={styles.field}>
-                            <label style={styles.label}>Mot de passe</label>
-                            <input
-                                type="password"
-                                value={password}
-                                onChange={e => setPassword(e.target.value)}
-                                style={styles.input}
-                                placeholder="••••••••"
-                                required
-                            />
-                        </div>
-                        <button type="submit" style={styles.btn} disabled={loading}>
-                            {loading ? 'Connexion en cours...' : 'Se connecter'}
-                        </button>
-                    </form>
                 </div>
             </div>
         </div>
@@ -96,95 +113,174 @@ export default function Login() {
 
 const styles = {
     page: {
-        display: 'flex',
         minHeight: '100vh',
-        fontFamily: "'Segoe UI', system-ui, sans-serif",
-    },
-    left: {
-        flex: 1,
-        background: 'linear-gradient(160deg, #0f2027, #203a43, #2c5364)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '60px',
+        background: '#f0f4f8',
+        fontFamily: "'Segoe UI', system-ui, sans-serif",
+        position: 'relative',
+        overflow: 'hidden',
     },
-    leftContent: {
-        maxWidth: '420px',
-        color: 'white',
+    bg: {
+        position: 'absolute',
+        inset: 0,
+        zIndex: 0,
     },
-    brand: {
-        fontSize: '13px',
-        fontWeight: '700',
-        letterSpacing: '4px',
-        color: 'rgba(255,255,255,0.5)',
-        marginBottom: '32px',
-        textTransform: 'uppercase',
+    blob1: {
+        position: 'absolute',
+        width: '600px',
+        height: '600px',
+        borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(2,136,209,0.12) 0%, transparent 70%)',
+        top: '-200px',
+        left: '-200px',
     },
-    tagline: {
-        fontSize: '42px',
-        fontWeight: '700',
-        lineHeight: 1.2,
-        marginBottom: '20px',
-        color: 'white',
+    blob2: {
+        position: 'absolute',
+        width: '500px',
+        height: '500px',
+        borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(245,127,23,0.10) 0%, transparent 70%)',
+        bottom: '-150px',
+        right: '-100px',
     },
-    description: {
-        fontSize: '15px',
-        color: 'rgba(255,255,255,0.6)',
-        lineHeight: 1.7,
-        marginBottom: '40px',
+    blob3: {
+        position: 'absolute',
+        width: '400px',
+        height: '400px',
+        borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(56,142,60,0.08) 0%, transparent 70%)',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
     },
-    features: {
+    card: {
         display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
+        width: '900px',
+        maxWidth: '95vw',
+        borderRadius: '20px',
+        overflow: 'hidden',
+        boxShadow: '0 24px 80px rgba(0,0,0,0.12)',
+        zIndex: 1,
+        position: 'relative',
     },
-    feature: {
+    leftPanel: {
+        width: '340px',
+        background: 'linear-gradient(160deg, #0f2027 0%, #203a43 50%, #2c5364 100%)',
         display: 'flex',
         alignItems: 'center',
-        gap: '12px',
-        color: 'rgba(255,255,255,0.8)',
-        fontSize: '14px',
-    },
-    featureDot: {
-        width: '6px',
-        height: '6px',
-        borderRadius: '50%',
-        background: '#4fc3f7',
+        justifyContent: 'center',
+        padding: '48px 40px',
         flexShrink: 0,
     },
-    right: {
-        width: '480px',
+    leftContent: {
+        textAlign: 'center',
+        color: 'white',
+    },
+    logoMark: {
+        width: '64px',
+        height: '64px',
+        borderRadius: '16px',
+        background: 'rgba(255,255,255,0.1)',
+        border: '1px solid rgba(255,255,255,0.2)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: '#f8f9fb',
-        padding: '60px 48px',
+        margin: '0 auto 20px',
+        backdropFilter: 'blur(10px)',
     },
-    formBox: {
-        width: '100%',
-    },
-    formHeader: {
-        marginBottom: '36px',
-    },
-    formTitle: {
+    logoInner: {
         fontSize: '28px',
-        fontWeight: '700',
-        color: '#111',
+        fontWeight: '800',
+        color: 'white',
+        fontStyle: 'italic',
+    },
+    appName: {
+        fontSize: '36px',
+        fontWeight: '800',
+        color: 'white',
+        letterSpacing: '4px',
         margin: '0 0 8px 0',
     },
-    formSubtitle: {
-        color: '#888',
-        fontSize: '14px',
+    appFull: {
+        fontSize: '13px',
+        color: 'rgba(255,255,255,0.5)',
+        letterSpacing: '0.5px',
         margin: 0,
     },
-    error: {
-        background: '#fff0f0',
-        border: '1px solid #ffd0d0',
-        color: '#c0392b',
+    divider: {
+        width: '40px',
+        height: '2px',
+        background: 'rgba(255,255,255,0.15)',
+        margin: '28px auto',
+    },
+    stats: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '20px',
+    },
+    stat: {
+        textAlign: 'center',
+    },
+    statNum: {
+        fontSize: '28px',
+        fontWeight: '700',
+        color: 'white',
+    },
+    statDesc: {
+        fontSize: '11px',
+        color: 'rgba(255,255,255,0.45)',
+        marginTop: '2px',
+        lineHeight: 1.3,
+    },
+    statSep: {
+        width: '1px',
+        height: '40px',
+        background: 'rgba(255,255,255,0.15)',
+    },
+    rightPanel: {
+        flex: 1,
+        background: 'white',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '48px',
+    },
+    formWrap: {
+        width: '100%',
+        maxWidth: '340px',
+    },
+    formTitle: {
+        fontSize: '26px',
+        fontWeight: '700',
+        color: '#111',
+        margin: '0 0 6px 0',
+    },
+    formSub: {
+        fontSize: '14px',
+        color: '#999',
+        margin: '0 0 32px 0',
+    },
+    errorBox: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        background: '#fff5f5',
+        border: '1px solid #fed7d7',
+        color: '#c53030',
         padding: '12px 16px',
         borderRadius: '8px',
         fontSize: '14px',
         marginBottom: '20px',
+    },
+    errorDot: {
+        width: '6px',
+        height: '6px',
+        borderRadius: '50%',
+        background: '#c53030',
+        flexShrink: 0,
     },
     form: {
         display: 'flex',
@@ -194,27 +290,30 @@ const styles = {
     field: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '8px',
+        gap: '7px',
     },
     label: {
-        fontSize: '13px',
-        fontWeight: '600',
-        color: '#444',
+        fontSize: '11px',
+        fontWeight: '700',
+        color: '#aaa',
         textTransform: 'uppercase',
-        letterSpacing: '0.5px',
+        letterSpacing: '0.8px',
     },
     input: {
-        padding: '13px 16px',
+        padding: '12px 16px',
         borderRadius: '8px',
-        border: '1.5px solid #e0e0e0',
-        fontSize: '15px',
-        background: 'white',
-        outline: 'none',
+        border: '1.5px solid #e8e8e8',
+        fontSize: '14px',
         color: '#111',
+        outline: 'none',
+        background: '#fafafa',
         transition: 'border 0.2s',
     },
     btn: {
-        padding: '14px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '14px 20px',
         background: '#0f2027',
         color: 'white',
         border: 'none',
@@ -223,6 +322,17 @@ const styles = {
         fontWeight: '600',
         cursor: 'pointer',
         marginTop: '8px',
-        letterSpacing: '0.3px',
+        letterSpacing: '0.2px',
+    },
+    btnArrow: {
+        fontSize: '18px',
+        opacity: 0.7,
+    },
+    footer: {
+        marginTop: '32px',
+        fontSize: '12px',
+        color: '#bbb',
+        lineHeight: 1.5,
+        textAlign: 'center',
     },
 };

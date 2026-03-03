@@ -45,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/soumissions', [RegionController::class, 'soumissions']);
         Route::put('/soumissions/{id}/valider', [RegionController::class, 'validerSoumission']);
         Route::get('/envois-envoyes', [RegionController::class, 'envoisEnvoyes']);
+        Route::get('/users', [RegionController::class, 'users']);
     });
 
     // Site routes

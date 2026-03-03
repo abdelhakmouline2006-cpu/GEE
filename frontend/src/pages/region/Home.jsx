@@ -29,31 +29,37 @@ export default function RegionHome() {
 
     return (
         <div style={styles.container}>
-            <h1 style={styles.title}>Tableau de bord</h1>
-            <p style={styles.subtitle}>Vue d'ensemble de votre région</p>
+            <div style={styles.pageHeader}>
+                <h1 style={styles.title}>Tableau de bord</h1>
+                <p style={styles.subtitle}>Vue d'ensemble de votre région</p>
+            </div>
 
             {loading ? <div style={styles.loading}>Chargement...</div> : (
                 <>
-                    <div style={styles.statsGrid}>
-                        <div style={styles.statCard}>
+                    <div style={styles.statsRow}>
+                        <div style={styles.statBox}>
+                            <div style={styles.statNum}>{sites.length}</div>
                             <div style={styles.statLabel}>Sites</div>
-                            <div style={styles.statValue}>{sites.length}</div>
                         </div>
-                        <div style={{ ...styles.statCard, borderTop: '4px solid #1a73e8' }}>
-                            <div style={styles.statLabel}>Reçu Eau</div>
-                            <div style={styles.statValue}>{totalRecuEau.toFixed(2)} DH</div>
-                            <div style={styles.statSub}>Distribué: {totalEnvoyeEau.toFixed(2)} DH</div>
-                            <div style={styles.statSub}>Restant: {(totalRecuEau - totalEnvoyeEau).toFixed(2)} DH</div>
+                        <div style={{ ...styles.statBox, borderTop: '3px solid #0288d1' }}>
+                            <div style={styles.statLabel}>Eau — Reçu</div>
+                            <div style={styles.statNum}>{totalRecuEau.toFixed(0)} DH</div>
+                            <div style={styles.statSub}>Distribué: {totalEnvoyeEau.toFixed(0)} DH</div>
+                            <div style={{ ...styles.statSub, color: (totalRecuEau - totalEnvoyeEau) >= 0 ? '#2e7d32' : '#c62828' }}>
+                                Restant: {(totalRecuEau - totalEnvoyeEau).toFixed(0)} DH
+                            </div>
                         </div>
-                        <div style={{ ...styles.statCard, borderTop: '4px solid #f9a825' }}>
-                            <div style={styles.statLabel}>Reçu Électricité</div>
-                            <div style={styles.statValue}>{totalRecuElec.toFixed(2)} DH</div>
-                            <div style={styles.statSub}>Distribué: {totalEnvoyeElec.toFixed(2)} DH</div>
-                            <div style={styles.statSub}>Restant: {(totalRecuElec - totalEnvoyeElec).toFixed(2)} DH</div>
+                        <div style={{ ...styles.statBox, borderTop: '3px solid #f57f17' }}>
+                            <div style={styles.statLabel}>Électricité — Reçu</div>
+                            <div style={styles.statNum}>{totalRecuElec.toFixed(0)} DH</div>
+                            <div style={styles.statSub}>Distribué: {totalEnvoyeElec.toFixed(0)} DH</div>
+                            <div style={{ ...styles.statSub, color: (totalRecuElec - totalEnvoyeElec) >= 0 ? '#2e7d32' : '#c62828' }}>
+                                Restant: {(totalRecuElec - totalEnvoyeElec).toFixed(0)} DH
+                            </div>
                         </div>
                     </div>
 
-                    <h2 style={styles.sectionTitle}>Sites de ma région</h2>
+                    <div style={styles.sectionHeader}>Sites de la région</div>
                     <div style={styles.grid}>
                         {sites.map(site => (
                             <div key={site.id} style={styles.card}>
@@ -68,17 +74,18 @@ export default function RegionHome() {
 }
 
 const styles = {
-    container: { padding: '32px' },
-    title: { fontSize: '28px', fontWeight: '700', color: '#1a1a1a', margin: '0 0 8px 0' },
-    subtitle: { color: '#666', marginBottom: '32px' },
-    loading: { textAlign: 'center', color: '#666', padding: '40px' },
-    statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginBottom: '32px' },
-    statCard: { background: 'white', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.08)', borderTop: '4px solid #2e7d32' },
-    statLabel: { color: '#666', fontSize: '13px', fontWeight: '600', marginBottom: '8px', textTransform: 'uppercase' },
-    statValue: { fontSize: '24px', fontWeight: '700', color: '#1a1a1a', marginBottom: '4px' },
-    statSub: { fontSize: '12px', color: '#888', marginTop: '2px' },
-    sectionTitle: { fontSize: '20px', fontWeight: '700', marginBottom: '16px', color: '#1a1a1a' },
-    grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' },
-    card: { background: 'white', borderRadius: '12px', padding: '24px', boxShadow: '0 2px 12px rgba(0,0,0,0.08)', textAlign: 'center' },
-    cardName: { fontWeight: '600', fontSize: '16px', color: '#1a1a1a' },
+    container: { padding: '40px', fontFamily: "'Segoe UI', system-ui, sans-serif" },
+    pageHeader: { marginBottom: '32px' },
+    title: { fontSize: '26px', fontWeight: '700', color: '#111', margin: '0 0 6px 0' },
+    subtitle: { color: '#888', fontSize: '14px', margin: 0 },
+    loading: { textAlign: 'center', color: '#888', padding: '40px' },
+    statsRow: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '36px' },
+    statBox: { background: 'white', borderRadius: '10px', padding: '20px 24px', boxShadow: '0 1px 8px rgba(0,0,0,0.06)', borderTop: '3px solid #388e3c' },
+    statNum: { fontSize: '28px', fontWeight: '700', color: '#111', margin: '6px 0 4px' },
+    statLabel: { fontSize: '11px', fontWeight: '700', color: '#aaa', textTransform: 'uppercase', letterSpacing: '0.5px' },
+    statSub: { fontSize: '12px', color: '#888', marginTop: '4px' },
+    sectionHeader: { fontSize: '11px', fontWeight: '700', color: '#aaa', letterSpacing: '1.5px', textTransform: 'uppercase', marginBottom: '16px' },
+    grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '14px' },
+    card: { background: 'white', borderRadius: '10px', padding: '20px', boxShadow: '0 1px 8px rgba(0,0,0,0.06)' },
+    cardName: { fontWeight: '600', fontSize: '15px', color: '#111' },
 };
