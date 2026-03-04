@@ -3,77 +3,113 @@ import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 
 export default function SiteMessages() {
-    const [messages, setMessages] = useState([]);
+    const [conversations, setConversations] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [replyTo, setReplyTo] = useState(null);
-    const [replyText, setReplyText] = useState('');
-    const [success, setSuccess] = useState('');
+    const [activeConv, setActiveConv] = useState(null);
+    const [newMessage, setNewMessage] = useState('');
     const { user } = useAuth();
 
     useEffect(() => { fetchData(); }, []);
 
     const fetchData = async () => {
         const res = await api.get('/messages');
-        setMessages(res.data);
+        setConversations(res.data);
         setLoading(false);
     };
 
-    const handleReply = async (e) => {
+    const handleSend = async (e) => {
         e.preventDefault();
-        if (!replyText.trim()) return;
-        await api.post('/messages', { receiver_id: replyTo.id, contenu: replyText });
-        setReplyText(''); setReplyTo(null);
-        setSuccess('Réponse envoyée.');
+        if (!newMessage.trim()) return;
+        await api.post('/messages', {
+            receiver_id: activeConv.partner.id,
+            contenu: newMessage,
+        });
+        setNewMessage('');
         fetchData();
-        setTimeout(() => setSuccess(''), 3000);
     };
+
+    useEffect(() => {
+        if (activeConv) {
+            const updated = conversations.find(c => c.partner?.id === activeConv.partner?.id);
+            if (updated) setActiveConv(updated);
+        }
+    }, [conversations]);
 
     return (
         <div style={styles.container}>
             <div style={styles.pageHeader}>
                 <h1 style={styles.title}>Messages</h1>
-                <p style={styles.subtitle}>Messages reçus et envoyés</p>
+                <p style={styles.subtitle}>Vos conversations</p>
             </div>
-            {success && <div style={styles.alert}>{success}</div>}
 
-            {replyTo && (
-                <div style={styles.replyBox}>
-                    <div style={styles.replyLabel}>Répondre à <strong>{replyTo.nom}</strong></div>
-                    <form onSubmit={handleReply} style={styles.replyForm}>
-                        <textarea value={replyText} onChange={e => setReplyText(e.target.value)}
-                            style={styles.textarea} placeholder="Votre réponse..." rows={3} required />
-                        <div style={styles.replyActions}>
-                            <button type="button" onClick={() => setReplyTo(null)} style={styles.btnCancel}>Annuler</button>
-                            <button type="submit" style={styles.btnSend}>Envoyer</button>
-                        </div>
-                    </form>
-                </div>
-            )}
-
-            {loading ? <div style={styles.loading}>Chargement...</div> : (
-                <div style={styles.list}>
-                    {messages.length === 0 ? <div style={styles.empty}>Aucun message reçu.</div>
-                        : messages.map(m => (
-                            <div key={m.id} style={{ ...styles.card, borderLeft: m.sender?.id === user.id ? '3px solid #0288d1' : '3px solid #388e3c' }}>
-                                <div style={styles.cardTop}>
-                                    <div>
-                                        <span style={styles.from}>
-                                            {m.sender?.id === user.id ? 'Moi' : m.sender?.nom}
-                                        </span>
-                                        <span style={styles.role}> · {m.sender?.role}</span>
+            <div style={styles.layout}>
+                <div style={styles.sidebar}>
+                    {loading ? <div style={styles.loadingSmall}>Chargement...</div> : (
+                        <div style={styles.convList}>
+                            {conversations.length === 0 && <div style={styles.emptySmall}>Aucune conversation.</div>}
+                            {conversations.map(conv => (
+                                <div key={conv.partner?.id}
+                                    onClick={() => setActiveConv(conv)}
+                                    style={{ ...styles.convItem, ...(activeConv?.partner?.id === conv.partner?.id ? styles.convItemActive : {}) }}>
+                                    <div style={styles.convAvatar}>
+                                        {conv.partner?.nom?.charAt(0).toUpperCase()}
                                     </div>
-                                    <span style={styles.date}>{new Date(m.date_envoi).toLocaleDateString('fr-FR')}</span>
+                                    <div style={styles.convInfo}>
+                                        <div style={styles.convName}>{conv.partner?.nom}</div>
+                                        <div style={styles.convRole}>{conv.partner?.role}</div>
+                                        <div style={styles.convLast}>
+                                            {conv.last_message?.contenu?.substring(0, 40)}...
+                                        </div>
+                                    </div>
                                 </div>
-                                <div style={styles.body}>{m.contenu}</div>
-                                {m.sender?.id !== user.id && (
-                                    <button onClick={() => setReplyTo(m.sender)} style={styles.replyBtn}>
-                                        Répondre
-                                    </button>
-                                )}
-                            </div>
-                        ))}
+                            ))}
+                        </div>
+                    )}
                 </div>
-            )}
+
+                <div style={styles.chatBox}>
+                    {activeConv ? (
+                        <>
+                            <div style={styles.chatHeader}>
+                                <div style={styles.chatAvatar}>
+                                    {activeConv.partner?.nom?.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <div style={styles.chatHeaderName}>{activeConv.partner?.nom}</div>
+                                    <div style={styles.chatHeaderRole}>{activeConv.partner?.role}</div>
+                                </div>
+                            </div>
+                            <div style={styles.messages}>
+                                {activeConv.messages?.map(m => (
+                                    <div key={m.id} style={{ ...styles.msgRow, justifyContent: m.sender_id === user.id ? 'flex-end' : 'flex-start' }}>
+                                        <div style={{ ...styles.bubble, background: m.sender_id === user.id ? '#0f1923' : 'white', color: m.sender_id === user.id ? 'white' : '#111' }}>
+                                            {m.soumission && (
+                                                <div style={{ ...styles.soumissionRef, color: m.sender_id === user.id ? 'rgba(255,255,255,0.7)' : '#0288d1' }}>
+                                                    Réf: {m.soumission.site?.nom} — {m.soumission.type_ressource === 'eau' ? 'Eau' : 'Électricité'} — {m.soumission.mois}
+                                                </div>
+                                            )}
+                                            <div style={styles.bubbleText}>{m.contenu}</div>
+                                            <div style={{ ...styles.bubbleTime, color: m.sender_id === user.id ? 'rgba(255,255,255,0.5)' : '#aaa' }}>
+                                                {new Date(m.date_envoi).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <form onSubmit={handleSend} style={styles.inputRow}>
+                                <input value={newMessage} onChange={e => setNewMessage(e.target.value)}
+                                    style={styles.chatInput} placeholder="Écrire un message..." required />
+                                <button type="submit" style={styles.sendBtn}>Envoyer</button>
+                            </form>
+                        </>
+                    ) : (
+                        <div style={styles.emptyChat}>
+                            <div style={styles.emptyChatIcon}>✉</div>
+                            <div style={styles.emptyChatText}>Sélectionnez une conversation</div>
+                        </div>
+                    )}
+                </div>
+            </div>
         </div>
     );
 }
@@ -83,22 +119,33 @@ const styles = {
     pageHeader: { marginBottom: '28px' },
     title: { fontSize: '26px', fontWeight: '700', color: '#111', margin: '0 0 6px 0' },
     subtitle: { color: '#888', fontSize: '14px', margin: 0 },
-    alert: { background: '#e8f5e9', color: '#2e7d32', padding: '12px 16px', borderRadius: '8px', marginBottom: '20px', fontSize: '14px' },
-    replyBox: { background: 'white', borderRadius: '10px', padding: '20px', marginBottom: '24px', boxShadow: '0 1px 8px rgba(0,0,0,0.06)' },
-    replyLabel: { fontSize: '13px', color: '#555', marginBottom: '12px' },
-    replyForm: { display: 'flex', flexDirection: 'column', gap: '12px' },
-    textarea: { padding: '10px 12px', borderRadius: '6px', border: '1.5px solid #e0e0e0', fontSize: '14px', resize: 'vertical', fontFamily: 'inherit' },
-    replyActions: { display: 'flex', gap: '10px', justifyContent: 'flex-end' },
-    btnCancel: { padding: '8px 16px', background: '#f0f0f0', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' },
-    btnSend: { padding: '8px 16px', background: '#0f1923', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' },
-    loading: { textAlign: 'center', color: '#888', padding: '40px' },
-    empty: { textAlign: 'center', color: '#aaa', padding: '40px' },
-    list: { display: 'flex', flexDirection: 'column', gap: '12px' },
-    card: { background: 'white', borderRadius: '10px', padding: '18px 20px', boxShadow: '0 1px 8px rgba(0,0,0,0.06)' },
-    cardTop: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' },
-    from: { fontSize: '14px', fontWeight: '700', color: '#111' },
-    role: { fontSize: '12px', color: '#aaa' },
-    date: { fontSize: '12px', color: '#bbb' },
-    body: { fontSize: '14px', color: '#444', lineHeight: 1.6, marginBottom: '12px' },
-    replyBtn: { background: 'none', border: '1px solid #e0e0e0', borderRadius: '4px', padding: '5px 14px', cursor: 'pointer', fontSize: '12px', color: '#555', fontWeight: '500' },
+    layout: { display: 'grid', gridTemplateColumns: '280px 1fr', gap: '0', background: 'white', borderRadius: '12px', boxShadow: '0 1px 8px rgba(0,0,0,0.08)', overflow: 'hidden', height: '600px' },
+    sidebar: { borderRight: '1px solid #f0f0f0', display: 'flex', flexDirection: 'column' },
+    loadingSmall: { padding: '20px', textAlign: 'center', color: '#aaa', fontSize: '13px' },
+    emptySmall: { padding: '20px', textAlign: 'center', color: '#aaa', fontSize: '13px' },
+    convList: { overflowY: 'auto', flex: 1 },
+    convItem: { display: 'flex', gap: '12px', padding: '14px 16px', cursor: 'pointer', borderBottom: '1px solid #f8f8f8', alignItems: 'flex-start' },
+    convItemActive: { background: '#f0f7ff', borderLeft: '3px solid #0288d1' },
+    convAvatar: { width: '36px', height: '36px', borderRadius: '50%', background: '#0f1923', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '14px', flexShrink: 0 },
+    convInfo: { flex: 1, minWidth: 0 },
+    convName: { fontWeight: '600', fontSize: '13px', color: '#111', marginBottom: '2px' },
+    convRole: { fontSize: '11px', color: '#0288d1', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', marginBottom: '4px' },
+    convLast: { fontSize: '12px', color: '#aaa', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+    chatBox: { display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+    chatHeader: { display: 'flex', alignItems: 'center', gap: '12px', padding: '16px 20px', borderBottom: '1px solid #f0f0f0', background: '#fafafa' },
+    chatAvatar: { width: '36px', height: '36px', borderRadius: '50%', background: '#0f1923', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', fontSize: '14px' },
+    chatHeaderName: { fontWeight: '700', fontSize: '15px', color: '#111' },
+    chatHeaderRole: { fontSize: '12px', color: '#888' },
+    messages: { flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px', background: '#f8f9fb' },
+    msgRow: { display: 'flex' },
+    bubble: { maxWidth: '70%', padding: '10px 14px', borderRadius: '12px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' },
+    soumissionRef: { fontSize: '11px', fontWeight: '600', marginBottom: '6px', padding: '4px 8px', background: 'rgba(0,0,0,0.06)', borderRadius: '4px' },
+    bubbleText: { fontSize: '14px', lineHeight: 1.5 },
+    bubbleTime: { fontSize: '11px', marginTop: '6px', textAlign: 'right' },
+    inputRow: { display: 'flex', gap: '10px', padding: '14px 16px', borderTop: '1px solid #f0f0f0', background: 'white' },
+    chatInput: { flex: 1, padding: '10px 14px', borderRadius: '6px', border: '1.5px solid #e0e0e0', fontSize: '14px', outline: 'none' },
+    sendBtn: { padding: '10px 20px', background: '#0f1923', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: '600' },
+    emptyChat: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#ccc' },
+    emptyChatIcon: { fontSize: '48px', marginBottom: '16px' },
+    emptyChatText: { fontSize: '16px', fontWeight: '600', color: '#aaa' },
 };

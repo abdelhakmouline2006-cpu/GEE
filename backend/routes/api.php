@@ -19,7 +19,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Messages & Notifications (all roles)
     Route::get('/messages', [MessageController::class, 'index']);
-    Route::post('/messages', [MessageController::class, 'envoyer']);
+    Route::post('/messages', [MessageController::class, 'send']);
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::put('/notifications/{id}/lu', [NotificationController::class, 'marquerLu']);
 

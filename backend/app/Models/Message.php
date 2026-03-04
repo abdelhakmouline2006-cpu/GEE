@@ -6,10 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Message extends Model
 {
-    protected $fillable = ['sender_id', 'receiver_id', 'contenu'];
-
-    const CREATED_AT = 'date_envoi';
-    const UPDATED_AT = null;
+    public $timestamps = false;
+    protected $fillable = ['sender_id', 'receiver_id', 'contenu', 'soumission_id', 'date_envoi'];
 
     public function sender() {
         return $this->belongsTo(User::class, 'sender_id');
@@ -17,5 +15,9 @@ class Message extends Model
 
     public function receiver() {
         return $this->belongsTo(User::class, 'receiver_id');
+    }
+
+    public function soumission() {
+        return $this->belongsTo(Soumission::class);
     }
 }

@@ -89,11 +89,22 @@ class AdminController extends Controller
 
     // Get envois history
     public function historique()
-    {
-        return response()->json(
-            Envoi::with('sender')->orderBy('date_envoi', 'desc')->get()
-        );
-    }
+{
+    $envois = \App\Models\Envoi::with(['sender'])->orderBy('date_envoi', 'desc')->get();
+    
+    $envois = $envois->map(function($envoi) {
+        if ($envoi->receiver_role === 'region') {
+            $region = \App\Models\Region::find($envoi->receiver_id);
+            $envoi->receiver_nom = $region ? $region->nom : '—';
+        } else {
+            $site = \App\Models\Site::find($envoi->receiver_id);
+            $envoi->receiver_nom = $site ? $site->nom : '—';
+        }
+        return $envoi;
+    });
+    
+    return response()->json($envois);
+}
 
     // Create a new user
     public function creerUtilisateur(Request $request)
